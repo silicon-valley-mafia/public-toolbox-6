@@ -12,8 +12,9 @@ it. Fonts are shared: every prefix's fonts.conf lists the fonts of all sibling p
   module, a bundled tools/wheels/zstandard-*-cpXY-*.whl (no pip needed), or falls back to rpm2cpio / bsdtar.
 - Package scripts (%post ...) are NOT run; the steps that matter for running in place are done here:
   absolute symlinks re-pointed into PREFIX, LibreOffice rc files, fontconfig dirs, GNU ld scripts (libc.so ...).
-- PREFIX/bin gets one small wrapper per program in PREFIX/usr/bin (LD_LIBRARY_PATH only for that program, plus
-  the paths Icarus Verilog / Graphviz / pandoc / fontconfig need).
+- PREFIX/bin gets one small wrapper per program in PREFIX/usr/bin and usr/sbin (nginx, httpd ...), plus java/javac/...
+  of the newest JDK in usr/lib/jvm and Chromium's real binary (LD_LIBRARY_PATH only for that program, plus the paths
+  Icarus Verilog / Graphviz / pandoc / fontconfig / tesseract / espeak-ng need).
 - Run it again with another RPM_DIR and the same PREFIX to add more packages.
 - Split files (<name>.rpm.part01, .part02 ... from the < 100 MB rule) are joined in memory automatically.
 """
@@ -362,6 +363,11 @@ def env_extra(prefix):
             env["QT_QPA_PLATFORM_PLUGIN_PATH"] = str(q / "platforms")
     data = sorted((prefix / "usr/share").glob("pandoc*/data/abbreviations"))
     env["pandoc_datadir"] = str(data[0].parent.parent if data else prefix / "usr/share/pandoc")
+    td = sorted((prefix / "usr/share").glob("tesseract*/tessdata"))
+    if td:  # tesseract looks in /usr/share/tesseract/tessdata (compiled in)
+        env["TESSDATA_PREFIX"] = str(td[0])
+    if (prefix / "usr/share/espeak-ng-data").is_dir():  # espeak-ng: folder that holds espeak-ng-data/
+        env["ESPEAK_DATA_PATH"] = str(prefix / "usr/share")
     return env
 
 
@@ -404,15 +410,27 @@ def wrappers(prefix):
     gv = prefix / LIB / "graphviz"
     fc = prefix / "etc/fonts/fonts.conf"
     made = []
-    for exe in sorted((prefix / "usr/bin").glob("*")):
-        if not (exe.is_file() and os.access(exe, os.X_OK)):
+    exes = [e for d in ("usr/bin", "usr/sbin") for e in sorted((prefix / d).glob("*"))]
+    import re
+    javas = sorted((prefix / "usr/lib/jvm").glob("*/bin/java"),
+                   key=lambda p: int((re.findall(r"\d+", p.parent.parent.name) or [0])[0]))
+    if javas and not (prefix / "usr/bin/java").exists():  # java/javac/jar ... normally linked by alternatives (not run)
+        exes += sorted(javas[-1].parent.glob("*"))
+    chrome = prefix / LIB / "chromium-browser"
+    exes += [chrome / "headless_shell"]  # skipped below when missing
+    seen = set()
+    for exe in exes:
+        if exe.name in seen or not (exe.is_file() and os.access(exe, os.X_OK)):
             continue
+        seen.add(exe.name)
         extra = {"iverilog": f'-B "{ivl}"', "vvp": f'-M "{ivl}"'}.get(exe.name, "") or cc_flags(prefix, exe.name)
         interp = interpreter(prefix, exe)
         run = (f'exec "{bindir / interp[0]}" {interp[1]} "{exe}" {extra} "$@"\n' if interp
                else f'exec "{exe}" {extra} "$@"\n')
         if exe.name == "pdftk":
             run = pdftk_run(prefix) or run
+        if exe.name in ("chromium-browser", "chromium") and (chrome / "chromium-browser").is_file():
+            run = f'exec "{chrome / "chromium-browser"}" "$@"\n'  # Fedora's launcher script hard-codes /usr/lib64
         w = bindir / exe.name
         w.write_text("#!/bin/sh\n"
                      f'export LD_LIBRARY_PATH="{libs}${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"\n'
