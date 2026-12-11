@@ -18,6 +18,9 @@ Azure Linux 3.0 sets into another (`PATH=azl3/bin:f39/bin`), then each check run
 | chromium headless dump-dom | PASS | <p>ok</p> |
 | ffmpeg | PASS | ffmpeg version 6.1.2 Copyright (c) 2000-2024 the FFmpeg developers |
 | ffmpeg encode mp4 | PASS | t.mp4 6702 bytes |
+| sox which + wrapper (diagnostic) | PASS | /tmp/tbx/azl3/bin/sox |
+| sox missing libs (diagnostic) | PASS | none missing |
+| sox direct, no wrapper (diagnostic) | PASS | rc=124 |
 | sox | FAIL (124) |  |
 | sox synth -> wav | FAIL (124) |  |
 | lame | PASS | LAME 64bits version 3.100 (http://lame.sf.net) |
@@ -39,7 +42,7 @@ Azure Linux 3.0 sets into another (`PATH=azl3/bin:f39/bin`), then each check run
 | zstd | PASS | *** Zstandard CLI (64-bit) v1.5.5, by Yann Collet *** |
 | vim | PASS | VIM - Vi IMproved 9.2 (2026 Feb 14, compiled Nov 27 2026 17:17:45) |
 | python3 headers | PASS | /tmp/tbx/azl3/usr/include/python3.12/Python.h |
-| gdal | FAIL (127) | sh: line 1: gdalinfo: command not found |
+| gdal | FAIL (134) | [0mtimeout: the monitored command dumped core |
 | proj | PASS | Rel. 9.2.1, June 1st, 2023 |
 | pkg-config finds libxml-2.0 | PASS | 2.11.5 |
 | java | PASS | openjdk version "21.0.13.1" 2026-11-17 LTS |
