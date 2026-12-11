@@ -1,0 +1,114 @@
+# public-toolbox-6 (overflow of public-toolbox-5, same pipeline): ChatGPT-sandbox RPM sets.
+# RPM sets for Azure Linux 3.0: fetch/requests/<set>@azl3.txt (Azure Linux 3.0 repos) and <set>@f39.txt
+# (Fedora 39 archive, same glibc 2.38) -> rpms/<src>/<set>/ with the full dependency closure minus what every
+# Azure Linux 3.0 system already has. Then smoke-tested unpacked by a normal user inside Azure Linux 3.0
+# (no root, no rpm/tdnf; checks in fetch/checks/*.txt -> rpms/SMOKE-azl3.md). Every file < 100 MB.
+name: fetch-rpm
+on:
+  workflow_dispatch:
+    inputs:
+      smoke_only:
+        description: "Skip fetching, only re-run the smoke test on what is committed"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["fetch/requests/*", "fetch/fetch_rpms.sh", ".github/workflows/fetch-rpm.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: fetch-rpm
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  base:
+    if: ${{ !inputs.smoke_only }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/azurelinux/base/core:3.0
+    steps:
+      - name: Names installed in a pristine Azure Linux 3.0 core image (never bundled)
+        run: |
+          mkdir -p out
+          rpm -qa --qf '%{NAME}\n' | sort -u > out/azl3-base.txt
+          wc -l out/azl3-base.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: azl3-base, path: out/ }
+  azl3:
+    needs: base
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/azurelinux/base/core:3.0
+    timeout-minutes: 120
+    steps:
+      - name: Tools
+        run: |
+          sed -i 's/^repo_gpgcheck=1/repo_gpgcheck=0/' /etc/yum.repos.d/*.repo
+          # Same repo set as discover.yml: all official Azure Linux 3.0 repos incl. Extended.
+          tdnf -y -q install azurelinux-repos-extended > /dev/null
+          sed -i 's/^repo_gpgcheck=1/repo_gpgcheck=0/' /etc/yum.repos.d/*.repo
+          tdnf -y -q install git python3 tar gzip ca-certificates gawk sed grep findutils > /dev/null
+          tdnf repolist
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/download-artifact@v4
+        with: { name: azl3-base, path: fetch }
+      - name: Fetch closures
+        run: sh fetch/fetch_rpms.sh azl3 fetch/azl3-base.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Size rule (every file < 100 MB; bigger ones become 95 MB parts)
+        run: python3 fetch/size_guard.py --fix rpms && python3 fetch/size_guard.py --check .
+      - name: Commit in < 900 MB pushes
+        run: bash fetch/commit_batches.sh "fetch-rpm azl3" rpms fetch/azl3-base.txt
+  f39:
+    needs: base
+    runs-on: ubuntu-latest
+    container: fedora:39
+    timeout-minutes: 180
+    steps:
+      - name: Fedora 39 archive repos + tools
+        run: |
+          A=https://archives.fedoraproject.org/pub/archive/fedora/linux
+          rm -f /etc/yum.repos.d/*.repo
+          printf '[f39]\nname=f39\nbaseurl=%s/releases/39/Everything/x86_64/os/\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-39-x86_64\n[f39u]\nname=f39u\nbaseurl=%s/updates/39/Everything/x86_64/\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-39-x86_64\n' "$A" "$A" > /etc/yum.repos.d/f39.repo
+          dnf -y -q install git python3 dnf-plugins-core findutils > /dev/null
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/download-artifact@v4
+        with: { name: azl3-base, path: /tmp/base }
+      - name: Fetch closures
+        run: sh fetch/fetch_rpms.sh f39 /tmp/base/azl3-base.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Size rule (every file < 100 MB; bigger ones become 95 MB parts)
+        run: python3 fetch/size_guard.py --fix rpms && python3 fetch/size_guard.py --check .
+      - name: Commit in < 900 MB pushes
+        run: bash fetch/commit_batches.sh "fetch-rpm f39" rpms
+  smoke:
+    needs: [azl3, f39]
+    if: ${{ always() && (inputs.smoke_only || (needs.azl3.result == 'success' && needs.f39.result == 'success')) }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/azurelinux/base/core:3.0
+    timeout-minutes: 90
+    steps:
+      - name: Tools (only what the test harness needs; the sets bring their own programs)
+        run: |
+          sed -i 's/^repo_gpgcheck=1/repo_gpgcheck=0/' /etc/yum.repos.d/*.repo
+          tdnf -y -q install git python3 python3-pip tar gzip ca-certificates gawk sed grep findutils shadow-utils util-linux > /dev/null
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: zstandard wheels (unpack_rpms.py reads zstd payloads without pip)
+        run: |
+          mkdir -p tools/wheels
+          for v in 3.9 3.10 3.11 3.12 3.13; do python3 -m pip download -q --no-deps --only-binary=:all: --python-version $v --platform manylinux2014_x86_64 -d tools/wheels zstandard; done
+          ls tools/wheels
+      - name: Smoke test as a normal user (Azure Linux 3.0)
+        run: |
+          useradd -m tester
+          chown -R tester "$GITHUB_WORKSPACE"
+          su tester -c "cd '$GITHUB_WORKSPACE' && sh fetch/smoke_checks.sh"
+          chown -R root "$GITHUB_WORKSPACE"
+          cat rpms/SMOKE-azl3.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit report + wheels
+        run: |
+          du -sh rpms/*/* | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 fetch/size_guard.py --check .
+          bash fetch/commit_batches.sh "fetch-rpm smoke" rpms/SMOKE-azl3.md tools/wheels

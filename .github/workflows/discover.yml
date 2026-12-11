@@ -1,0 +1,87 @@
+# Which RPM names exist? Lists every available package name of Azure Linux 3.0 (all its repos) and of
+# AlmaLinux 9 + EPEL + CRB and of Fedora 39 (archive), then matches fetch/candidates.txt against both -> fetch/DISCOVERY.md
+# (+ fetch/available/*.txt for later look-ups). Run by hand or when candidates.txt changes.
+name: discover
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["fetch/candidates.txt", "fetch/discover.py", "fetch/make_requests.py", ".github/workflows/discover.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: discover
+  cancel-in-progress: false
+jobs:
+  azl3:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/azurelinux/base/core:3.0
+    steps:
+      - name: All Azure Linux 3.0 repos + names
+        run: |
+          # repomd.xml.asc answers 404 on packages.microsoft.com: skip only the METADATA signature check
+          # (gpgcheck=1 stays: every package's own signature is still verified).
+          sed -i 's/^repo_gpgcheck=1/repo_gpgcheck=0/' /etc/yum.repos.d/*.repo
+          tdnf -y -q install tar gzip ca-certificates gawk sed grep findutils >/dev/null
+          extra=$(tdnf -q list available 'azurelinux-repos*' 2>/dev/null | awk '{print $1}' | sed 's/\.noarch$//' | grep -vE 'preview|debug|srpms' | sort -u | tr '\n' ' ')
+          echo "repo packages: $extra"
+          [ -n "$extra" ] && tdnf -y -q install $extra >/dev/null || true
+          sed -i 's/^repo_gpgcheck=1/repo_gpgcheck=0/' /etc/yum.repos.d/*.repo
+          tdnf -q makecache >/dev/null || true
+          tdnf repolist 2>&1 | tee /tmp/repos.txt
+          mkdir -p out
+          tdnf -q list available 2>/dev/null | awk 'NF>=2{print $1}' | sed -E 's/\.(x86_64|noarch|i686)$//' | sort -u > out/azl3.txt
+          wc -l out/azl3.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: azl3, path: out/ }
+  el9:
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    steps:
+      - name: AlmaLinux 9 + EPEL + CRB names
+        run: |
+          dnf -y -q install epel-release dnf-plugins-core >/dev/null
+          dnf config-manager --set-enabled crb
+          mkdir -p out
+          dnf -q repoquery --available --qf '%{name}' 2>/dev/null | sort -u > out/el9.txt
+          wc -l out/el9.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: el9, path: out/ }
+  f39:
+    runs-on: ubuntu-latest
+    container: fedora:39
+    steps:
+      - name: Fedora 39 names (EOL -> archive mirror)
+        run: |
+          A=https://archives.fedoraproject.org/pub/archive/fedora/linux
+          rm -f /etc/yum.repos.d/*.repo
+          printf '[f39]\nname=f39\nbaseurl=%s/releases/39/Everything/x86_64/os/\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-39-x86_64\n[f39u]\nname=f39u\nbaseurl=%s/updates/39/Everything/x86_64/\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-39-x86_64\n' "$A" "$A" > /etc/yum.repos.d/f39.repo
+          mkdir -p out
+          dnf -q repoquery --available --qf '%{name}' 2>/dev/null | sort -u > out/f39.txt
+          wc -l out/f39.txt
+          test -s out/f39.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: f39, path: out/ }
+  report:
+    needs: [azl3, el9, f39]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /fetch/
+            /rpms/MAPPING.md
+      - uses: actions/download-artifact@v4
+        with: { path: fetch/available, merge-multiple: true }
+      - run: python3 fetch/discover.py && python3 fetch/make_requests.py && cat rpms/MAPPING.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A fetch/available fetch/DISCOVERY.md fetch/requests rpms/MAPPING.md
+          git diff --cached --quiet && exit 0
+          git commit -q -m "discover: available rpm names + DISCOVERY.md"
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
+          exit 1
