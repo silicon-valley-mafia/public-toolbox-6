@@ -2,7 +2,7 @@
 
 Target: **Azure Linux 3.0** (x86_64, glibc 2.38). Source rule: Azure Linux 3.0 first, then Fedora 39 (same glibc 2.38; also gives one consistent TeX Live 2023), then AlmaLinux 9 + EPEL.
 
-162 deb packages: 95 from Azure Linux 3.0, 63 from Fedora 39, 0 from AlmaLinux 9, 4 without any RPM (libreoffice-report-builder, libreoffice-script-provider-bsh, libreoffice-script-provider-js, libreoffice-sdbc-firebird).
+162 deb packages: 94 from Azure Linux 3.0, 64 from Fedora 39, 0 from AlmaLinux 9, 4 without any RPM (libreoffice-report-builder, libreoffice-script-provider-bsh, libreoffice-script-provider-js, libreoffice-sdbc-firebird).
 
 | set | deb (toolbox-4) | rpm name(s) | source | note |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Target: **Azure Linux 3.0** (x86_64, glibc 2.38). Source rule: Azure Linux 3.0 f
 | chatgpt-ocrlangs | tesseract-ocr-all | tesseract-langpack-deu tesseract-langpack-fra tesseract-langpack-spa tesseract-langpack-ita tesseract-langpack-por tesseract-langpack-rus tesseract-langpack-chi_sim tesseract-langpack-chi_tra tesseract-langpack-jpn tesseract-langpack-kor tesseract-langpack-ara tesseract-langpack-hin tesseract-langpack-tam tesseract-langpack-tel tesseract-langpack-kan tesseract-langpack-mal tesseract-langpack-ben tesseract-langpack-guj tesseract-langpack-mar tesseract-langpack-pan | Fedora 39 |  |
 | chatgpt-browser | chromium | chromium chromium-headless | Fedora 39 |  |
 | chatgpt-media | ffmpeg | ffmpeg-free | Fedora 39 |  |
-| chatgpt-media | sox | sox | Azure Linux 3.0 |  |
+| chatgpt-media | sox | sox | Fedora 39 |  |
 | chatgpt-media | lame | lame | Azure Linux 3.0 |  |
 | chatgpt-media | flac | flac | Azure Linux 3.0 |  |
 | chatgpt-media | espeak | espeak-ng | Azure Linux 3.0 |  |
