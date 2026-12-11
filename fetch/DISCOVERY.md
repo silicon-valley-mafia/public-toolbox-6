@@ -2,7 +2,7 @@
 
 Available names: Azure Linux 3.0 7231, AlmaLinux 9 + EPEL + CRB 34417, Fedora 39 69397.
 
-Of 161 deb packages: 95 found in Azure Linux 3.0, 51 only in EL9, 11 only in Fedora 39, 4 in none.
+Of 162 deb packages: 96 found in Azure Linux 3.0, 51 only in EL9, 11 only in Fedora 39, 4 in none.
 
 None: libreoffice-report-builder, libreoffice-script-provider-bsh, libreoffice-script-provider-js, libreoffice-sdbc-firebird
 
@@ -72,6 +72,7 @@ None: libreoffice-report-builder, libreoffice-script-provider-bsh, libreoffice-s
 | chatgpt-devlibs | libgeos-dev | geos-devel | geos-devel | geos-devel |
 | chatgpt-devlibs | libproj-dev | proj-devel | proj-devel | proj-devel |
 | chatgpt-devlibs | proj-bin | proj | proj | proj |
+| chatgpt-devlibs | gdal-bin | gdal | gdal | gdal |
 | chatgpt-devlibs | libhdf5-dev | hdf5-devel | hdf5-devel | hdf5-devel |
 | chatgpt-devlibs | libnetcdf-dev | netcdf-devel | netcdf-devel | netcdf-devel |
 | chatgpt-devlibs | libpq-dev | postgresql-devel | libpq-devel | libpq-devel |

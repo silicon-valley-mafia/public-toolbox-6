@@ -2,7 +2,7 @@
 
 Target: **Azure Linux 3.0** (x86_64, glibc 2.38). Source rule: Azure Linux 3.0 first, then Fedora 39 (same glibc 2.38; also gives one consistent TeX Live 2023), then AlmaLinux 9 + EPEL.
 
-161 deb packages: 95 from Azure Linux 3.0, 62 from Fedora 39, 0 from AlmaLinux 9, 4 without any RPM (libreoffice-report-builder, libreoffice-script-provider-bsh, libreoffice-script-provider-js, libreoffice-sdbc-firebird).
+162 deb packages: 96 from Azure Linux 3.0, 62 from Fedora 39, 0 from AlmaLinux 9, 4 without any RPM (libreoffice-report-builder, libreoffice-script-provider-bsh, libreoffice-script-provider-js, libreoffice-sdbc-firebird).
 
 | set | deb (toolbox-4) | rpm name(s) | source | note |
 |---|---|---|---|---|
@@ -70,6 +70,7 @@ Target: **Azure Linux 3.0** (x86_64, glibc 2.38). Source rule: Azure Linux 3.0 f
 | chatgpt-devlibs | libgeos-dev | geos-devel | Azure Linux 3.0 |  |
 | chatgpt-devlibs | libproj-dev | proj-devel | Azure Linux 3.0 |  |
 | chatgpt-devlibs | proj-bin | proj | Azure Linux 3.0 |  |
+| chatgpt-devlibs | gdal-bin | gdal | Azure Linux 3.0 |  |
 | chatgpt-devlibs | libhdf5-dev | hdf5-devel | Azure Linux 3.0 |  |
 | chatgpt-devlibs | libnetcdf-dev | netcdf-devel | Azure Linux 3.0 |  |
 | chatgpt-devlibs | libpq-dev | postgresql-devel | Azure Linux 3.0 |  |
