@@ -13,15 +13,16 @@ Azure Linux 3.0 sets into another (`PATH=azl3/bin:f39/bin`), then each check run
 | antiword | PASS | /tmp/tbx/f39/bin/antiword |
 | unrtf | PASS | 0.21.9 |
 | xmlstarlet | PASS | compiled against libxml2 2.11.5, linked with 21105 |
-| tesseract languages (> 20) | FAIL (1) | 0 languages |
-| chromium | PASS | /tmp/tbx/f39/usr/lib64/chromium-browser/chromium-browser: error while loading shared libraries: libgobject-2.0.so.0: cannot open shared object file: No such file or directory |
-| chromium headless dump-dom | FAIL (1) |  |
+| tesseract languages (> 20) | PASS | 22 languages |
+| chromium | PASS | Chromium 130.0.6723.116 Fedora Project |
+| chromium headless dump-dom | PASS | <p>ok</p> |
 | ffmpeg | PASS | ffmpeg version 6.1.2 Copyright (c) 2000-2024 the FFmpeg developers |
 | ffmpeg encode mp4 | PASS | t.mp4 6702 bytes |
 | sox | FAIL (124) |  |
+| sox synth -> wav | FAIL (124) |  |
 | lame | PASS | LAME 64bits version 3.100 (http://lame.sf.net) |
 | flac | PASS | flac 1.4.3 |
-| espeak-ng | PASS | Error processing file '/usr/share/espeak-ng-data/phontab': No such file or directory. |
+| espeak-ng speak -> wav | PASS | e.wav 31640 bytes |
 | gst-inspect | PASS | gst-inspect-1.0 version 1.22.12 |
 | soundfont | PASS | /tmp/tbx/f39/usr/share/soundfonts/FluidR3_GM.sf2 |
 | openscad | PASS | OpenSCAD version 2021.01 |
@@ -41,12 +42,12 @@ Azure Linux 3.0 sets into another (`PATH=azl3/bin:f39/bin`), then each check run
 | gdal | FAIL (127) | sh: line 1: gdalinfo: command not found |
 | proj | PASS | Rel. 9.2.1, June 1st, 2023 |
 | pkg-config finds libxml-2.0 | PASS | 2.11.5 |
-| java | FAIL (127) | sh: line 1: java: command not found |
+| java | PASS | openjdk version "21.0.13.1" 2026-11-17 LTS |
 | ruby | PASS | ruby 3.3.14 (2026-11-19 revision f4c37f481b) [x86_64-linux] |
 | php | PASS | PHP 8.3.37 (cli) (built: Nov 17 2026 15:30:14) (NTS gcc x86_64) |
 | tcl | PASS | 8.6.13 |
-| nginx | FAIL (127) | sh: line 1: nginx: command not found |
-| httpd | FAIL (127) | sh: line 1: httpd: command not found |
+| nginx | PASS | nginx version: nginx/1.30.8 |
+| httpd | PASS | Server version: Apache/2.4.71 (Unix) |
 | Xvfb | PASS | /tmp/tbx/azl3/usr/bin/Xvfb |
 | x11vnc | PASS | x11vnc: 0.9.16 lastmod: 2019-01-05 |
 | openbox | PASS | Openbox 3.6.1 |
