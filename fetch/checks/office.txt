@@ -1,0 +1,19 @@
+# name | command   ($PA = Azure Linux prefix, $PF = Fedora 39 prefix, $P = both, $R = repo root; empty temp dir, normal user)
+pandoc | pandoc --version
+pandoc md to docx | printf '# Hi\n\ntext\n' > a.md && pandoc a.md -o a.docx && test -s a.docx && echo docx ok
+poppler pdftotext | pdftotext -v
+qpdf | qpdf --version
+pdftk | pdftk --version | head -1
+tesseract | tesseract --version
+tesseract languages | TESSDATA_PREFIX="$(dirname "$(find "$P" -name eng.traineddata | head -1)")" tesseract --list-langs
+imagemagick | magick -version | head -1
+imagemagick png | magick -size 32x32 xc:red r.png && test -s r.png && echo png ok
+graphviz | echo 'digraph{a->b}' | dot -Tpng > g.png && test -s g.png && dot -V
+wkhtmltopdf | wkhtmltopdf --version
+wkhtmltopdf html to pdf | printf '<h1>Hi</h1>' > a.html && QT_QPA_PLATFORM=offscreen wkhtmltopdf a.html w.pdf 2>&1 | tail -3; test -s w.pdf && echo "w.pdf $(wc -c < w.pdf) bytes"
+java 21 (Azure Linux msopenjdk) | "$(ls "$PA"/usr/lib/jvm/*21*/bin/java | head -1)" -version
+pdfbox jar | ls "$P"/*/usr/share/java/pdfbox*.jar "$P"/*/usr/share/java/pdfbox/*.jar 2>/dev/null | head -3 | grep .
+libreoffice version | soffice --version
+libreoffice txt to pdf | printf 'hello' > t.txt && soffice --headless --norestore -env:UserInstallation=file:///tmp/lohome/u --convert-to pdf t.txt && test -s t.pdf && echo converted
+libreoffice docx to pdf | printf '# Hi\n\ntext\n' > a.md && pandoc a.md -o a.docx && soffice --headless --norestore -env:UserInstallation=file:///tmp/lohome2/u --convert-to pdf a.docx && test -s a.pdf && echo converted
+libreoffice dangling links | n=$(find "$PF/usr/lib64/libreoffice" -xtype l 2>/dev/null | tee /dev/stderr | wc -l); echo "$n dangling"; [ "$n" -eq 0 ]

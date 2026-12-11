@@ -1,0 +1,21 @@
+# name | command   ($PA = Azure Linux prefix, $PF = Fedora 39 prefix, $P = both, $R = repo root; empty temp dir, normal user)
+ffmpeg | ffmpeg -hide_banner -version
+ffmpeg encode mp4 | ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=duration=1:size=64x64:rate=10 -pix_fmt yuv420p -y t.mp4 && test -s t.mp4 && echo "t.mp4 $(wc -c < t.mp4) bytes"
+gst-inspect | gst-inspect-1.0 --version
+gcc | gcc --version
+libc.so / libc_nonshared.a found (diagnostic) | ls -ld "$PA/usr/lib64" "$PA/lib64" 2>&1 | tr '\n' ' '; find "$PA" -name libc.so -o -name libc_nonshared.a | head -4 | tr '\n' ' '
+ld scripts point into the prefix | grep -l "$PA" "$PA/usr/lib64/libc.so" && echo libc.so ok
+gcc compile + run (wrapper adds prefix paths) | printf '#include <stdio.h>\nint main(void){puts("gcc ok");return 0;}\n' > h.c && gcc h.c -o h && ./h
+g++ compile + run | printf '#include <iostream>\nint main(){std::cout<<"g++ ok"<<std::endl;}\n' > h.cc && g++ h.cc -o hh && ./hh
+make | make --version
+git | git --version
+curl | curl --version
+openssl | openssl version
+xxd | echo hi | xxd
+Xvfb | test -x "$PA/usr/bin/Xvfb" && echo "Xvfb present"
+python3 headers | ls "$P"/*/usr/include/python3*/Python.h
+pipx | pipx --version
+perl (bundled) | perl -e 'print "perl $^V\n"'
+font files | find "$P" -path '*/usr/share/fonts/*' -type f \( -name '*.tt[fc]' -o -name '*.otf' \) | wc -l
+font families (shared by both prefixes) | n=$(FONTCONFIG_FILE="$PF/etc/fonts/fonts.conf" fc-list : family 2>/dev/null | sort -u | wc -l); echo "$n"; [ "$n" -gt 100 ]
+soundfont | ls "$P"/*/usr/share/soundfonts/*.sf2 | head -1

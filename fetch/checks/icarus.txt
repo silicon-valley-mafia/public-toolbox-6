@@ -1,0 +1,3 @@
+# name | command   ($P = unpack prefix, $R = repo root; run in an empty temp dir, as a normal user)
+iverilog | iverilog -V 2>&1 | head -1
+iverilog compile + vvp run | printf 'module t; initial begin $display("iverilog ok"); $finish; end endmodule\n' > t.v && iverilog -o t.vvp t.v && vvp t.vvp | head -1
