@@ -23,7 +23,7 @@ chatgpt-office | hunspell-en-us | hunspell-en-US hunspell-en
 chatgpt-ocrlangs | tesseract-ocr-all | tesseract-langpack-deu tesseract-langpack-fra tesseract-langpack-spa tesseract-langpack-ita tesseract-langpack-por tesseract-langpack-rus tesseract-langpack-chi_sim tesseract-langpack-chi_tra tesseract-langpack-jpn tesseract-langpack-kor tesseract-langpack-ara tesseract-langpack-hin tesseract-langpack-tam tesseract-langpack-tel tesseract-langpack-kan tesseract-langpack-mal tesseract-langpack-ben tesseract-langpack-guj tesseract-langpack-mar tesseract-langpack-pan
 chatgpt-browser | chromium | chromium chromium-headless
 chatgpt-media | ffmpeg | ffmpeg ffmpeg-free
-chatgpt-media | sox | sox
+chatgpt-media | sox | @f39 sox
 chatgpt-media | lame | lame
 chatgpt-media | flac | flac
 chatgpt-media | espeak | espeak espeak-ng

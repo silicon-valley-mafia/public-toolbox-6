@@ -368,6 +368,11 @@ def env_extra(prefix):
         env["TESSDATA_PREFIX"] = str(td[0])
     if (prefix / "usr/share/espeak-ng-data").is_dir():  # espeak-ng: folder that holds espeak-ng-data/
         env["ESPEAK_DATA_PATH"] = str(prefix / "usr/share")
+    fb = prefix / LIB / "flexiblas"  # FlexiBLAS reads /etc/flexiblasrc + /usr/lib64/flexiblas (absolute) -> abort
+    backs = sorted(fb.glob("libflexiblas_*.so"), key=lambda p: ("openblas-openmp" not in p.name, "openblas" not in p.name, p.name))
+    if backs:
+        env["FLEXIBLAS_LIBRARY_PATH"] = str(fb)
+        env["FLEXIBLAS"] = str(backs[0])
     return env
 
 
