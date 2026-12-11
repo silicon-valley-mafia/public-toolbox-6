@@ -17,6 +17,15 @@ chromium headless dump-dom | timeout 90 chromium-browser --headless=new --no-san
 # --- chatgpt-media
 ffmpeg | ffmpeg -hide_banner -version
 ffmpeg encode mp4 | ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=duration=1:size=64x64:rate=10 -pix_fmt yuv420p -y t.mp4 && test -s t.mp4 && echo "t.mp4 $(wc -c < t.mp4) bytes"
+sox which + wrapper (diagnostic) | command -v sox; tail -1 "$(command -v sox)"
+sox missing libs (diagnostic) | . /dev/stdin <<EOF
+$(grep '^export LD_LIBRARY_PATH' "$(command -v sox)")
+EOF
+ldd "$PA/usr/bin/sox" | grep -i 'not found' || echo none missing
+sox direct, no plugins (diagnostic) | . /dev/stdin <<EOF
+$(grep '^export LD_LIBRARY_PATH' "$(command -v sox)")
+EOF
+LTDL_LIBRARY_PATH=/nonexistent timeout 15 "$PA/usr/bin/sox" --version < /dev/null
 sox | timeout 20 sox --version
 sox synth -> wav | timeout 60 sox -n t.wav synth 0.2 sine 440 && test -s t.wav && echo "t.wav $(wc -c < t.wav) bytes"
 lame | lame --version

@@ -1,4 +1,5 @@
 # set | deb package (toolbox-4) | rpm candidate names, best first (checked against Azure Linux 3.0 and AlmaLinux 9 + EPEL + CRB)
+# A first word "@f39" (or @azl3 / @el9) pins the source, for packages the preferred source lists but cannot resolve.
 # --- ChatGPT sandbox Debian 13 sets (2026-12-12): top-level packages of public-toolbox-4 debs/chatgpt-*-trixie
 chatgpt-office | libreoffice | libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw
 chatgpt-office | libreoffice-base | libreoffice-base
@@ -64,7 +65,7 @@ chatgpt-devlibs | libgdal-dev | gdal-devel
 chatgpt-devlibs | libgeos-dev | geos-devel
 chatgpt-devlibs | libproj-dev | proj-devel
 chatgpt-devlibs | proj-bin | proj
-chatgpt-devlibs | gdal-bin | gdal
+chatgpt-devlibs | gdal-bin | @f39 gdal
 chatgpt-devlibs | libhdf5-dev | hdf5-devel
 chatgpt-devlibs | libnetcdf-dev | netcdf-devel
 chatgpt-devlibs | libpq-dev | libpq-devel postgresql-devel

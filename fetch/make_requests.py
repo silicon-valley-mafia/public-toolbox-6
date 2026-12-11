@@ -28,10 +28,13 @@ for line in (ROOT / "candidates.txt").read_text().splitlines():
         continue
     s, deb, cands = [x.strip() for x in line.split("|", 2)]
     cands = cands.split()
+    order = ORDER
+    if cands and cands[0].startswith("@"):  # source pin, e.g. "@f39 gdal": the best source cannot resolve it
+        order, cands = (cands[0][1:],), cands[1:]
     if deb == "preview-latex-style":
         cands = ["texlive-collection-latexextra"]
     src, names = None, []
-    for d in ORDER:
+    for d in order:
         names = [c for c in cands if c in avail[d] and c not in SKIP]
         if names:
             src = d
