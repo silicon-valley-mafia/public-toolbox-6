@@ -64,6 +64,7 @@ chatgpt-devlibs | libgdal-dev | gdal-devel
 chatgpt-devlibs | libgeos-dev | geos-devel
 chatgpt-devlibs | libproj-dev | proj-devel
 chatgpt-devlibs | proj-bin | proj
+chatgpt-devlibs | gdal-bin | gdal
 chatgpt-devlibs | libhdf5-dev | hdf5-devel
 chatgpt-devlibs | libnetcdf-dev | netcdf-devel
 chatgpt-devlibs | libpq-dev | libpq-devel postgresql-devel

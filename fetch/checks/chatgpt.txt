@@ -10,17 +10,18 @@ antiword | command -v antiword
 unrtf | unrtf --version
 xmlstarlet | xmlstarlet --version
 # --- chatgpt-ocrlangs
-tesseract languages (> 20) | n=$(tesseract --list-langs 2>/dev/null | tail -n +2 | wc -l); echo "$n languages"; [ "$n" -gt 20 ]
+tesseract languages (> 20) | n=$(tesseract --list-langs 2>&1 | tail -n +2 | wc -l); echo "$n languages"; [ "$n" -gt 20 ]
 # --- chatgpt-browser
-chromium | b=$(ls "$PF"/usr/lib64/chromium-browser/chromium-browser "$PF"/usr/lib64/chromium-browser/headless_shell 2>/dev/null | head -1); test -n "$b" && "$b" --version 2>&1 | head -1
-chromium headless dump-dom | b=$(ls "$PF"/usr/lib64/chromium-browser/headless_shell "$PF"/usr/lib64/chromium-browser/chromium-browser 2>/dev/null | head -1); timeout 60 "$b" --headless --no-sandbox --disable-gpu --dump-dom 'data:text/html,<p>ok</p>' 2>/dev/null | grep -o '<p>ok</p>'
+chromium | chromium-browser --version
+chromium headless dump-dom | timeout 90 chromium-browser --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom 'data:text/html,<p>ok</p>' 2>/tmp/chr.err | grep -o '<p>ok</p>' || { tail -3 /tmp/chr.err; exit 1; }
 # --- chatgpt-media
 ffmpeg | ffmpeg -hide_banner -version
 ffmpeg encode mp4 | ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=duration=1:size=64x64:rate=10 -pix_fmt yuv420p -y t.mp4 && test -s t.mp4 && echo "t.mp4 $(wc -c < t.mp4) bytes"
-sox | sox --version
+sox | timeout 20 sox --version
+sox synth -> wav | timeout 60 sox -n t.wav synth 0.2 sine 440 && test -s t.wav && echo "t.wav $(wc -c < t.wav) bytes"
 lame | lame --version
 flac | flac --version
-espeak-ng | espeak-ng --version
+espeak-ng speak -> wav | espeak-ng -w e.wav 'hello' && test -s e.wav && echo "e.wav $(wc -c < e.wav) bytes"
 gst-inspect | gst-inspect-1.0 --version
 soundfont | ls "$P"/*/usr/share/soundfonts/*.sf2 | head -1
 # --- chatgpt-cad
