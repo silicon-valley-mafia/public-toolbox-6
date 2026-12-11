@@ -1,0 +1,61 @@
+# name | command   ($PA = Azure Linux prefix, $PF = Fedora 39 prefix, $P = both, $R = repo root; empty temp dir, normal user)
+# One or two checks per chatgpt-* set; the sets are full closures, so they run without public-toolbox-5.
+# --- chatgpt-office
+soffice txt -> pdf | printf 'hello toolbox\n' > t.txt && soffice --headless --convert-to pdf t.txt > /dev/null 2>&1; test -s t.pdf && echo "t.pdf $(wc -c < t.pdf) bytes"
+pandoc | pandoc --version
+pandoc md -> html | printf '# hi\n' | pandoc -f markdown -t html
+tesseract | tesseract --version
+graphviz dot -> png | echo 'digraph{a->b}' | dot -Tpng -o g.png && test -s g.png && echo "g.png $(wc -c < g.png) bytes"
+antiword | command -v antiword
+unrtf | unrtf --version
+xmlstarlet | xmlstarlet --version
+# --- chatgpt-ocrlangs
+tesseract languages (> 20) | n=$(tesseract --list-langs 2>/dev/null | tail -n +2 | wc -l); echo "$n languages"; [ "$n" -gt 20 ]
+# --- chatgpt-browser
+chromium | b=$(ls "$PF"/usr/lib64/chromium-browser/chromium-browser "$PF"/usr/lib64/chromium-browser/headless_shell 2>/dev/null | head -1); test -n "$b" && "$b" --version 2>&1 | head -1
+chromium headless dump-dom | b=$(ls "$PF"/usr/lib64/chromium-browser/headless_shell "$PF"/usr/lib64/chromium-browser/chromium-browser 2>/dev/null | head -1); timeout 60 "$b" --headless --no-sandbox --disable-gpu --dump-dom 'data:text/html,<p>ok</p>' 2>/dev/null | grep -o '<p>ok</p>'
+# --- chatgpt-media
+ffmpeg | ffmpeg -hide_banner -version
+ffmpeg encode mp4 | ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=duration=1:size=64x64:rate=10 -pix_fmt yuv420p -y t.mp4 && test -s t.mp4 && echo "t.mp4 $(wc -c < t.mp4) bytes"
+sox | sox --version
+lame | lame --version
+flac | flac --version
+espeak-ng | espeak-ng --version
+gst-inspect | gst-inspect-1.0 --version
+soundfont | ls "$P"/*/usr/share/soundfonts/*.sf2 | head -1
+# --- chatgpt-cad
+openscad | openscad --version
+openscad cube -> stl | echo 'cube(10);' > c.scad && openscad -o c.stl c.scad > /dev/null 2>&1; test -s c.stl && echo "c.stl $(wc -c < c.stl) bytes"
+# --- chatgpt-dev
+gcc compile + run | printf '#include <stdio.h>\nint main(void){puts("gcc ok");return 0;}\n' > h.c && gcc h.c -o h && ./h
+g++ compile + run | printf '#include <iostream>\nint main(){std::cout<<"g++ ok"<<std::endl;}\n' > h.cc && g++ h.cc -o hh && ./hh
+gfortran | gfortran --version
+cmake | cmake --version
+ninja | ninja --version
+make | make --version
+git | git --version
+jq | echo '{"a":1}' | jq .a
+ripgrep | rg --version
+zstd | zstd --version
+vim | vim --version
+python3 headers | ls "$P"/*/usr/include/python3*/Python.h
+# --- chatgpt-devlibs
+gdal | gdalinfo --version
+proj | proj 2>&1 | head -1
+pkg-config finds libxml-2.0 | PKG_CONFIG_PATH="$PA/usr/lib64/pkgconfig:$PA/usr/share/pkgconfig:$PF/usr/lib64/pkgconfig:$PF/usr/share/pkgconfig" pkg-config --modversion libxml-2.0
+# --- chatgpt-langs
+java | java -version
+ruby | ruby -v
+php | php -v
+tcl | echo 'puts [info patchlevel]' | tclsh
+# --- chatgpt-server
+nginx | nginx -v
+httpd | httpd -v
+# --- chatgpt-desktop
+Xvfb | ls "$P"/*/usr/bin/Xvfb
+x11vnc | x11vnc -version
+openbox | openbox --version
+scrot | scrot --version
+# --- chatgpt-fonts
+font files | find "$P" -path '*/usr/share/fonts/*' -type f \( -name '*.tt[fc]' -o -name '*.otf' \) | wc -l
+font families | n=$(FONTCONFIG_FILE="$PF/etc/fonts/fonts.conf" fc-list : family 2>/dev/null | sort -u | wc -l); echo "$n"; [ "$n" -gt 50 ]
