@@ -3,7 +3,6 @@ gdal-devel
 geos-devel
 proj-devel
 proj
-gdal
 hdf5-devel
 netcdf-devel
 postgresql-devel
