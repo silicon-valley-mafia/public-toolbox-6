@@ -14,8 +14,15 @@ holds the **ChatGPT-sandbox sets**: RPM equivalents of the Debian 13 packages fo
 | `tree.txt` | full file tree with sizes |
 
 Unpack: `python3 tools/unpack_rpms.py rpms/azl3/chatgpt-dev ~/tbx/azl3` (then `PATH=~/tbx/azl3/bin:$PATH`).
-The core sets (runtime, office, texlive, fonts, Icarus, Graphviz) stay in public-toolbox-5; a ChatGPT set may need
-them in the same prefix.
+The core sets (runtime, office, texlive, fonts, Icarus, Graphviz) stay in public-toolbox-5. The ChatGPT sets here are
+full closures and run **on their own**: the smoke test unpacks only this repo (Azure Linux 3.0, normal user) and
+passes every check - LibreOffice, pandoc, tesseract (22 languages), Chromium headless, ffmpeg, sox, OpenSCAD,
+gcc/g++/gfortran, cmake, GDAL, Java 21, Ruby, PHP, nginx, httpd, Xvfb, fonts ... - see `rpms/SMOKE-azl3.md`.
+
+**Own pipeline** (same as public-toolbox-5): edit `fetch/candidates.txt` -> `discover.yml` writes
+`fetch/requests/` + `rpms/MAPPING.md` -> `fetch-rpm.yml` fetches + smoke-tests (`fetch/checks/chatgpt.txt`).
+Source rule: Azure Linux 3.0 first, then Fedora 39; a first word `@f39` in a candidates row pins the source when the
+preferred one lists a package but cannot install it (gdal: Azure Linux lacks gpsbabel; sox: Azure Linux build hangs).
 
 **Rules:** every file < 100 MB - bigger files are split into 95 MB parts
 (`cat <file>.part?? > <file> && sha256sum -c <file>.parts.sha256`); repo cap 5 GB, then the type continues in the next
